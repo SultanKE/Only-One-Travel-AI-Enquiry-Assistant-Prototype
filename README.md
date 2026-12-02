@@ -1,0 +1,1 @@
+A small demo for the AI Specialist role, built by Kevin Sammy Ommuli. It uses sample data only. The drafts below come from fixed templates, to show the workflow. In production they would be written by an AI model using Only One Travel’s real packages, prices and tone.
