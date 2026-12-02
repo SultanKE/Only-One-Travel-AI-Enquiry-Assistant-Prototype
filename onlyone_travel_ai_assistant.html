@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Only One Travel – AI Enquiry Assistant (Prototype)</title>
+<style>
+:root{--bg:#fff;--fg:#14213d;--muted:#5b6578;--card:#f4f6fb;--bd:#dde3ef;--ac:#d9690a;--ac2:#14407a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--fg:#e8edf7;--muted:#9aa6bd;--card:#18223a;--bd:#2a3654;--ac:#ffa24a;--ac2:#7fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--fg:#e8edf7;--muted:#9aa6bd;--card:#18223a;--bd:#2a3654;--ac:#ffa24a;--ac2:#7fb0ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;line-height:1.2;margin:.2em 0}
+h2{font-size:1.15rem;margin:1.6em 0 .5em;color:var(--ac2)}
+.tag{display:inline-block;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;background:var(--ac);color:#fff;padding:2px 10px;border-radius:99px}
+.muted{color:var(--muted);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.chips label{display:inline-flex;gap:6px;align-items:center;margin:4px 12px 4px 0;color:var(--fg);font-size:.95rem}
+.chips input{width:auto}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:10px 16px;border:0;background:var(--ac);color:#fff;font-weight:600}
+button.sec{background:transparent;color:var(--ac2);border:1px solid var(--bd);padding:5px 12px;font-weight:500;font-size:.85rem}
+pre{white-space:pre-wrap;word-wrap:break-word;margin:8px 0 0;font:inherit;font-size:.93rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+td,th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left}
+td:last-child,th:last-child{text-align:right}
+ol,ul{padding-left:1.2em;margin:.4em 0}
+#out{display:none}
+.warn{border-left:4px solid var(--ac);padding-left:12px}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">Prototype</span>
+<h1>Only One Travel – AI Enquiry Assistant</h1>
+<p class="muted">A small demo for the AI Specialist role, built by Kevin Sammy Ommuli. It uses <strong>sample data only</strong>. The drafts below come from fixed templates, to show the workflow. In production they would be written by an AI model using Only One Travel’s real packages, prices and tone.</p>
+
+<h2>1. A traveller’s enquiry comes in</h2>
+<div class="card">
+<div class="grid">
+<div><label for="nm">Traveller name</label><input id="nm" value="Amina"></div>
+<div><label for="ds">Destination (sample list)</label><select id="ds"></select></div>
+<div><label for="d1">Travel from</label><input id="d1" type="date"></div>
+<div><label for="d2">Travel to</label><input id="d2" type="date"></div>
+<div><label for="tv">Travellers</label><input id="tv" type="number" min="1" value="2"></div>
+<div><label for="bg">Budget per person (USD)</label><input id="bg" type="number" min="1" value="2500"></div>
+</div>
+<p class="chips" style="margin:12px 0 4px"><label style="margin:0">Interests</label>
+<label><input type="checkbox" value="wildlife"> Wildlife</label>
+<label><input type="checkbox" value="culture"> Culture</label>
+<label><input type="checkbox" value="beach"> Beach</label>
+<label><input type="checkbox" value="food"> Food</label>
+<label><input type="checkbox" value="adventure"> Adventure</label></p>
+<button id="go">Generate draft reply and quote outline</button>
+<p id="err" class="muted" style="color:var(--ac)"></p>
+</div>
+
+<div id="out">
+<h2>2. Draft reply (for a consultant to review)</h2>
+<div class="card"><div class="row"><strong>Email draft</strong><button class="sec" data-c="reply">Copy</button></div><pre id="reply"></pre></div>
+
+<h2>3. Quote outline</h2>
+<div class="card"><div class="tw"><table id="qt"></table></div>
+<p class="muted">The split is illustrative. Replace it with real rates and current availability before anything goes to a client.</p></div>
+
+<h2>4. Follow-up checklist</h2>
+<div class="card"><div class="row"><strong>Next steps</strong><button class="sec" data-c="chk">Copy</button></div><pre id="chk"></pre></div>
+
+<h2>5. Human review before sending</h2>
+<div class="card warn">
+<p style="margin-top:0">AI drafts can be fluent and still wrong. Nothing is sent until a consultant ticks every box:</p>
+<label style="color:var(--fg)"><input type="checkbox" style="width:auto"> Prices and availability checked against the current rate sheet</label>
+<label style="color:var(--fg)"><input type="checkbox" style="width:auto"> Dates, names and traveller numbers match the enquiry</label>
+<label style="color:var(--fg)"><input type="checkbox" style="width:auto"> No promises about visas, weather or sightings</label>
+<label style="color:var(--fg)"><input type="checkbox" style="width:auto"> Tone matches Only One Travel’s brand voice</label>
+</div>
+</div>
+
+<h2>How this would work in production</h2>
+<ol>
+<li><strong>Capture:</strong> enquiries from the website, email and WhatsApp land in one place.</li>
+<li><strong>Draft:</strong> an AI model writes the reply and quote outline from the company’s own packages, policies and FAQs.</li>
+<li><strong>Review:</strong> a consultant checks, edits and sends. Their edits feed back into better prompts.</li>
+<li><strong>Measure:</strong> response time, enquiry-to-booking rate and staff time saved.</li>
+</ol>
+
+<h2>Integration plan</h2>
+<p class="muted">How this prototype would connect to Only One Travel’s real systems.</p>
+<ol>
+<li><strong>Intake:</strong> website form, email and WhatsApp enquiries go into one place, such as a Google Sheet or a CRM. WhatsApp needs the official WhatsApp Business platform.</li>
+<li><strong>Automation:</strong> each new enquiry triggers a workflow, built with a no-code tool (n8n, Make or Zapier) or a small Python script.</li>
+<li><strong>AI step:</strong> the workflow sends the enquiry to an AI model through its API, with Only One Travel’s real packages, prices, policies and tone guide in the prompt. The rule: use only that information, and write “to be confirmed” for anything unknown.</li>
+<li><strong>Human review:</strong> the draft is saved as an email draft or a sheet row. A consultant checks, edits and sends it. Nothing goes to a client automatically.</li>
+<li><strong>Tracking:</strong> log response time, enquiry-to-booking rate and which drafts staff edited, then use those edits to improve the prompts.</li>
+<li><strong>Later:</strong> an FAQ chatbot on the website or WhatsApp, limited to approved answers, with a handover to a human for anything else.</li>
+</ol>
+<div class="card warn"><strong>Data protection:</strong> traveller details are personal data under Kenya’s Data Protection Act, 2019. Keep passport numbers and payment details out of the AI step, and check the AI provider’s data terms before going live.</div>
+
+<h2>Suggested first 30 days</h2>
+<ul>
+<li><strong>Week 1:</strong> collect past enquiries (anonymised), FAQs, package details and a tone guide.</li>
+<li><strong>Week 2:</strong> build prompts and templates, then test them on past enquiries.</li>
+<li><strong>Week 3:</strong> connect the intake channels and add the review step.</li>
+<li><strong>Week 4:</strong> train staff, launch to a small group and track the results.</li>
+</ul>
+
+<h2>About me</h2>
+<p>Kevin Sammy Ommuli, an AI data and QA specialist with 9+ years in annotation, evaluation and team leadership. I rate and rank AI outputs against rubrics, so I know where AI fails and how to check it. I have coached teams of 20+, and I’d train Only One Travel’s staff to use AI tools safely. I also write some Python.</p>
+<p class="muted">Nairobi, Kenya · 0793881080 · kevinommuli@gmail.com</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const D={
+"Maasai Mara safari":"dawn and dusk game drives, a guided bush walk and an optional sunrise balloon flight",
+"Zanzibar beach stay":"a beachfront stay, a Stone Town walking tour and a spice farm visit",
+"Paris":"a Seine river cruise, a guided museum visit and a food tasting walk",
+"Rome":"a guided Colosseum and Forum tour, a Vatican visit and a pasta-making class",
+"Dubai":"a desert dune drive, a city and old town tour and a dhow dinner cruise"
+};
+Object.keys(D).forEach(k=>{const o=document.createElement("option");o.textContent=k;$("ds").appendChild(o)});
+const today=new Date(Date.now()+30*864e5);
+$("d1").value=today.toISOString().slice(0,10);
+$("d2").value=new Date(today.getTime()+6*864e5).toISOString().slice(0,10);
+const fd=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+const money=n=>"USD "+Math.round(n).toLocaleString("en-US");
+$("go").onclick=()=>{
+ const nm=$("nm").value.trim()||"there",ds=$("ds").value,a=$("d1").value,b=$("d2").value;
+ const n=parseInt($("tv").value),bg=parseFloat($("bg").value);
+ const nights=Math.round((new Date(b)-new Date(a))/864e5);
+ if(!a||!b||nights<1||!n||n<1||!bg||bg<1){$("err").textContent="Please check the dates (end after start), travellers and budget.";return}
+ $("err").textContent="";
+ const ints=[...document.querySelectorAll(".chips input:checked")].map(x=>x.value);
+ const total=n*bg;
+ const likes=ints.length?` You mentioned an interest in ${ints.join(", ")}, so we’ll shape the plan around that.`:"";
+ $("reply").textContent=
+`Subject: Your ${ds} trip – draft proposal
+
+Dear ${nm},
+
+Thank you for your enquiry about ${ds} for ${n} traveller${n>1?"s":""}, ${fd(a)} to ${fd(b)} (${nights} night${nights>1?"s":""}).${likes}
+
+A trip like this could include ${D[ds]}.
+
+Your budget of ${money(bg)} per person (${money(total)} in total) gives us a good range to work with. We’ll confirm current prices and availability in the formal quote.
+
+A few quick questions so we can tailor it:
+1. Are your dates flexible?
+2. Which city will you depart from?
+3. Any special requirements (dietary, mobility, children)?
+
+Kind regards,
+[Consultant name]
+Only One Travel`;
+ const split=[["Flights",35],["Accommodation",30],["Ground transfers",10],["Activities & excursions",15],["Visa, insurance & fees",5],["Service fee",5]];
+ $("qt").innerHTML="<tr><th>Item</th><th>Illustrative share</th></tr>"+split.map(s=>`<tr><td>${s[0]} (${s[1]}%)</td><td>${money(total*s[1]/100)}</td></tr>`).join("")+`<tr><th>Budget ceiling</th><th>${money(total)}</th></tr>`;
+ $("chk").textContent=
+`1. Reply to ${nm} within the same day.
+2. Confirm dates, departure city and any special requirements.
+3. Check passport validity and visa requirements for ${ds}.
+4. Confirm prices and availability, then send the formal quote.
+5. Follow up after 2 days if there is no reply.
+6. Log the enquiry and outcome for tracking.`;
+ $("out").style.display="block";
+ $("out").scrollIntoView({behavior:"smooth"});
+};
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{
+ const t=$(b.dataset.c).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Select and copy manually"}
+ setTimeout(()=>b.textContent="Copy",1800);
+});
+</script>
+</body>
+</html>
